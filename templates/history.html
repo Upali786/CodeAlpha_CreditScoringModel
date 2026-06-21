@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Prediction History</h1>
+    <p>View and search your past credit score predictions</p>
+</div>
+
+<div class="glass-card table-container">
+    <div class="table-controls">
+        <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="history-search" placeholder="Search predictions...">
+        </div>
+        <div class="filter-box">
+            <select id="status-filter">
+                <option value="all">All Status</option>
+                <option value="Approved">Approved</option>
+                <option value="Rejected">Rejected</option>
+            </select>
+        </div>
+    </div>
+    
+    <div class="table-responsive mt-4">
+        <table class="data-table" id="history-table">
+            <thead>
+                <tr>
+                    <th>Date & Time</th>
+                    <th>Age</th>
+                    <th>Income</th>
+                    <th>Debt</th>
+                    <th>Score</th>
+                    <th>Probability</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pred in predictions %}
+                <tr data-status="{{ pred.credit_status }}">
+                    <td>{{ pred.timestamp }}</td>
+                    <td>{{ pred.age }}</td>
+                    <td>${{ "{:,.0f}".format(pred.annual_income) }}</td>
+                    <td>${{ "{:,.0f}".format(pred.debt_amount) }}</td>
+                    <td>{{ pred.credit_score }}</td>
+                    <td>{{ "{:.1f}".format(pred.approval_probability) }}%</td>
+                    <td>
+                        <span class="badge {% if pred.credit_status == 'Approved' %}badge-success{% else %}badge-danger{% endif %}">
+                            {{ pred.credit_status }}
+                        </span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center">No prediction history found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

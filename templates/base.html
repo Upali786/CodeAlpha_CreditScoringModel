@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Credit Scoring Model</title>
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="dark-theme">
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        {% if session.get('user_id') %}
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>CodeAlpha</span>
+                </div>
+                <div class="toggle-btn" id="sidebar-toggle">
+                    <i class="fa-solid fa-bars"></i>
+                </div>
+            </div>
+
+            <ul class="nav-links">
+                <li class="{{ 'active' if request.endpoint == 'dashboard' else '' }}">
+                    <a href="{{ url_for('dashboard') }}">
+                        <i class="fa-solid fa-house"></i>
+                        <span class="link-name">Dashboard</span>
+                    </a>
+                </li>
+                <li class="{{ 'active' if request.endpoint == 'prediction' else '' }}">
+                    <a href="{{ url_for('prediction') }}">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span class="link-name">Prediction</span>
+                    </a>
+                </li>
+                <li class="{{ 'active' if request.endpoint == 'analytics' else '' }}">
+                    <a href="{{ url_for('analytics') }}">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <span class="link-name">Analytics</span>
+                    </a>
+                </li>
+                <li class="{{ 'active' if request.endpoint == 'history' else '' }}">
+                    <a href="{{ url_for('history') }}">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        <span class="link-name">History</span>
+                    </a>
+                </li>
+                <li class="{{ 'active' if request.endpoint == 'profile' else '' }}">
+                    <a href="{{ url_for('profile') }}">
+                        <i class="fa-solid fa-user"></i>
+                        <span class="link-name">Profile</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <a href="{{ url_for('logout') }}" class="logout-btn">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span class="link-name">Logout</span>
+                </a>
+            </div>
+        </aside>
+        {% endif %}
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Topbar -->
+            {% if session.get('user_id') %}
+            <header class="topbar">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search...">
+                </div>
+
+                <div class="topbar-actions">
+                    <button class="icon-btn theme-toggle" id="theme-toggle" title="Toggle Dark/Light Mode">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                    <button class="icon-btn notifications">
+                        <i class="fa-regular fa-bell"></i>
+                        <span class="badge">3</span>
+                    </button>
+                    <div class="user-profile">
+                        <img src="https://ui-avatars.com/api/?name={{ session.get('username') }}&background=0D8ABC&color=fff"
+                            alt="User" class="avatar">
+                        <span class="username">{{ session.get('username') }}</span>
+                    </div>
+                </div>
+            </header>
+            {% endif %}
+
+            <!-- Page Content -->
+            <div class="content-wrapper">
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="flash-container">
+                    {% for category, message in messages %}
+                    <div class="flash-alert flash-{{ category }}">
+                        <i
+                            class="fa-solid {% if category == 'success' %}fa-circle-check{% elif category == 'danger' %}fa-circle-exclamation{% else %}fa-circle-info{% endif %}"></i>
+                        <span>{{ message }}</span>
+                        <button class="close-btn" onclick="this.parentElement.style.display='none';">&times;</button>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Dashboard</h1>
+    <p>Welcome back, {{ session.get('username') }}! Here's your overview.</p>
+</div>
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="glass-card stat-card">
+        <div class="stat-icon purple-gradient">
+            <i class="fa-solid fa-bullseye"></i>
+        </div>
+        <div class="stat-details">
+            <h3>Model Accuracy</h3>
+            <h2 class="counter">{{ model_accuracy }}</h2>
+        </div>
+    </div>
+    
+    <div class="glass-card stat-card">
+        <div class="stat-icon blue-gradient">
+            <i class="fa-solid fa-calculator"></i>
+        </div>
+        <div class="stat-details">
+            <h3>Total Predictions</h3>
+            <h2 class="counter" data-target="{{ total_predictions }}">0</h2>
+        </div>
+    </div>
+    
+    <div class="glass-card stat-card">
+        <div class="stat-icon green-gradient">
+            <i class="fa-solid fa-check-circle"></i>
+        </div>
+        <div class="stat-details">
+            <h3>Approved Credit</h3>
+            <h2 class="counter" data-target="{{ good_credit }}">0</h2>
+        </div>
+    </div>
+    
+    <div class="glass-card stat-card">
+        <div class="stat-icon red-gradient">
+            <i class="fa-solid fa-times-circle"></i>
+        </div>
+        <div class="stat-details">
+            <h3>Rejected Credit</h3>
+            <h2 class="counter" data-target="{{ bad_credit }}">0</h2>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="charts-grid">
+    <div class="glass-card chart-container">
+        <div class="card-header">
+            <h3>Credit Approval Distribution</h3>
+        </div>
+        <div class="chart-body">
+            <canvas id="distributionChart"></canvas>
+        </div>
+    </div>
+    
+    <div class="glass-card chart-container">
+        <div class="card-header">
+            <h3>Recent Predictions Trend</h3>
+        </div>
+        <div class="chart-body">
+            <canvas id="trendChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Predictions Table -->
+<div class="glass-card table-container">
+    <div class="card-header">
+        <h3>Recent Predictions</h3>
+        <a href="{{ url_for('history') }}" class="btn-outline btn-sm">View All</a>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Age</th>
+                    <th>Annual Income</th>
+                    <th>Prediction</th>
+                    <th>Probability</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pred in recent_preds %}
+                <tr>
+                    <td>{{ pred.timestamp.split()[0] }}</td>
+                    <td>{{ pred.age }}</td>
+                    <td>${{ "{:,.2f}".format(pred.annual_income) }}</td>
+                    <td>
+                        <span class="badge {% if pred.credit_status == 'Approved' %}badge-success{% else %}badge-danger{% endif %}">
+                            {{ pred.credit_status }}
+                        </span>
+                    </td>
+                    <td>{{ "{:.1f}".format(pred.approval_probability) }}%</td>
+                    <td>{{ pred.loan_recommendation }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center">No predictions yet. <a href="{{ url_for('prediction') }}">Make one now!</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Data for charts passed from Jinja
+    const approvedCount = {{ good_credit }};
+    const rejectedCount = {{ bad_credit }};
+    
+    // Will be initialized in main.js
+    window.dashboardData = {
+        pieData: [approvedCount, rejectedCount],
+        pieLabels: ['Approved', 'Rejected'],
+        // Dummy trend data for demonstration, normally this would come from the backend grouped by date
+        trendData: [12, 19, 15, 25, 22, 30, 28],
+        trendLabels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+    };
+</script>
+{% endblock %}

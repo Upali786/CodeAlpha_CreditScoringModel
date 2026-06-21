@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Credit Score Prediction</h1>
+    <p>Enter applicant details to predict credit approval and risk</p>
+</div>
+
+<div class="prediction-container">
+    {% if result %}
+    <!-- Results Section -->
+    <div class="results-grid">
+        <div class="glass-card result-card score-card">
+            <h3>Credit Score</h3>
+            <div class="score-display">
+                <svg viewBox="0 0 36 36" class="circular-chart {% if result.credit_score > 650 %}green{% elif result.credit_score > 550 %}orange{% else %}red{% endif %}">
+                    <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <path class="circle" stroke-dasharray="{{ (result.credit_score - 300) / 550 * 100 }}, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                </svg>
+                <div class="score-value">{{ result.credit_score }}</div>
+            </div>
+            <p>Score Range: 300 - 850</p>
+        </div>
+
+        <div class="glass-card result-details">
+            <div class="detail-row">
+                <div class="detail-label"><i class="fa-solid fa-scale-balanced"></i> Risk Percentage:</div>
+                <div class="detail-value">{{ result.risk_percentage }}%</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label"><i class="fa-solid fa-thumbs-up"></i> Approval Probability:</div>
+                <div class="detail-value">{{ result.approval_probability }}%</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label"><i class="fa-solid fa-clipboard-check"></i> Credit Status:</div>
+                <div class="detail-value">
+                    <span class="badge {% if result.credit_status == 'Approved' %}badge-success{% else %}badge-danger{% endif %}">
+                        {{ result.credit_status }}
+                    </span>
+                </div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label"><i class="fa-solid fa-comment-dollar"></i> Loan Recommendation:</div>
+                <div class="detail-value font-weight-bold">{{ result.loan_recommendation }}</div>
+            </div>
+            
+            <div class="mt-4">
+                <a href="{{ url_for('prediction') }}" class="btn-primary full-width text-center">Make Another Prediction</a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- Input Form -->
+    <form method="POST" action="{{ url_for('prediction') }}" class="glass-card multi-section-form" id="prediction-form">
+        
+        <!-- Personal Information -->
+        <div class="form-section">
+            <h3 class="section-title"><i class="fa-regular fa-id-card"></i> Personal Information</h3>
+            <div class="form-grid-3">
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="number" name="Age" min="18" max="100" required>
+                </div>
+                <div class="form-group">
+                    <label>Gender</label>
+                    <select name="Gender" required>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Marital Status</label>
+                    <select name="Marital_Status" required>
+                        <option value="Single">Single</option>
+                        <option value="Married">Married</option>
+                        <option value="Divorced">Divorced</option>
+                        <option value="Widowed">Widowed</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Employment Type</label>
+                    <select name="Employment_Type" required>
+                        <option value="Salaried">Salaried</option>
+                        <option value="Self-Employed">Self-Employed</option>
+                        <option value="Business">Business</option>
+                        <option value="Unemployed">Unemployed</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Financial Information -->
+        <div class="form-section mt-4">
+            <h3 class="section-title"><i class="fa-solid fa-money-bill-wave"></i> Financial Information</h3>
+            <div class="form-grid-3">
+                <div class="form-group">
+                    <label>Annual Income ($)</label>
+                    <input type="number" name="Annual_Income" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Monthly Income ($)</label>
+                    <input type="number" name="Monthly_Income" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Savings Balance ($)</label>
+                    <input type="number" name="Savings_Balance" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Existing Loans</label>
+                    <input type="number" name="Existing_Loans" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Total Debt Amount ($)</label>
+                    <input type="number" name="Debt_Amount" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Total EMI Amount ($)</label>
+                    <input type="number" name="EMI_Amount" min="0" required>
+                </div>
+            </div>
+        </div>
+
+        <!-- Credit Information -->
+        <div class="form-section mt-4">
+            <h3 class="section-title"><i class="fa-regular fa-credit-card"></i> Credit Information</h3>
+            <div class="form-grid-3">
+                <div class="form-group">
+                    <label>Credit Utilization Ratio (0-1)</label>
+                    <input type="number" name="Credit_Utilization" step="0.01" min="0" max="1" required>
+                </div>
+                <div class="form-group">
+                    <label>Number of Credit Cards</label>
+                    <input type="number" name="Number_of_Credit_Cards" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Payment History</label>
+                    <select name="Payment_History" required>
+                        <option value="Good">Good</option>
+                        <option value="Average">Average</option>
+                        <option value="Poor">Poor</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Late Payments (Count)</label>
+                    <input type="number" name="Late_Payments" min="0" required>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions mt-4">
+            <button type="submit" class="btn-primary btn-large">
+                <i class="fa-solid fa-microchip"></i> Predict Credit Score
+            </button>
+        </div>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

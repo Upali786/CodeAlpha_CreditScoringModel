@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Model Analytics</h1>
+    <p>Performance metrics for: <span class="highlight">{{ model_name }}</span></p>
+</div>
+
+<div class="metrics-grid">
+    <div class="glass-card metric-card">
+        <h4>Accuracy</h4>
+        <h2>{{ "%.2f"|format(metrics.get('Accuracy', 0) * 100) }}%</h2>
+        <div class="progress-bar">
+            <div class="progress-fill bg-blue" style="width: {{ metrics.get('Accuracy', 0) * 100 }}%"></div>
+        </div>
+    </div>
+    
+    <div class="glass-card metric-card">
+        <h4>Precision</h4>
+        <h2>{{ "%.2f"|format(metrics.get('Precision', 0) * 100) }}%</h2>
+        <div class="progress-bar">
+            <div class="progress-fill bg-green" style="width: {{ metrics.get('Precision', 0) * 100 }}%"></div>
+        </div>
+    </div>
+    
+    <div class="glass-card metric-card">
+        <h4>Recall</h4>
+        <h2>{{ "%.2f"|format(metrics.get('Recall', 0) * 100) }}%</h2>
+        <div class="progress-bar">
+            <div class="progress-fill bg-purple" style="width: {{ metrics.get('Recall', 0) * 100 }}%"></div>
+        </div>
+    </div>
+    
+    <div class="glass-card metric-card">
+        <h4>F1 Score</h4>
+        <h2>{{ "%.2f"|format(metrics.get('F1 Score', 0) * 100) }}%</h2>
+        <div class="progress-bar">
+            <div class="progress-fill bg-orange" style="width: {{ metrics.get('F1 Score', 0) * 100 }}%"></div>
+        </div>
+    </div>
+</div>
+
+<div class="charts-grid mt-4">
+    <div class="glass-card chart-container">
+        <div class="card-header">
+            <h3>Confusion Matrix</h3>
+        </div>
+        <div class="chart-body flex-center">
+            <div class="confusion-matrix">
+                <div class="cm-row heading">
+                    <div class="cm-cell empty"></div>
+                    <div class="cm-cell">Predicted: Rejected</div>
+                    <div class="cm-cell">Predicted: Approved</div>
+                </div>
+                {% set cm = metrics.get('Confusion Matrix', [[0,0],[0,0]]) %}
+                <div class="cm-row">
+                    <div class="cm-cell heading">Actual: Rejected</div>
+                    <div class="cm-cell val true-neg">{{ cm[0][0] }}</div>
+                    <div class="cm-cell val false-pos">{{ cm[0][1] }}</div>
+                </div>
+                <div class="cm-row">
+                    <div class="cm-cell heading">Actual: Approved</div>
+                    <div class="cm-cell val false-neg">{{ cm[1][0] }}</div>
+                    <div class="cm-cell val true-pos">{{ cm[1][1] }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="glass-card chart-container">
+        <div class="card-header">
+            <h3>ROC-AUC Score</h3>
+        </div>
+        <div class="chart-body flex-center flex-column">
+            <h1 class="roc-score gradient-text">{{ "%.4f"|format(metrics.get('ROC-AUC Score', 0)) }}</h1>
+            <p class="text-muted mt-2">Area Under the Receiver Operating Characteristic Curve</p>
+            <div class="mt-4 w-100 px-4">
+                <canvas id="rocChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Initialize dummy ROC curve for visual purposes as exact curve points aren't saved in metrics
+    window.analyticsData = {
+        rocValue: {{ metrics.get('ROC-AUC Score', 0) }}
+    };
+</script>
+{% endblock %}
